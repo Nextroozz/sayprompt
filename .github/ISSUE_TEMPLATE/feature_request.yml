@@ -1,0 +1,11 @@
+name: ✨ Feature request or idea
+description: Suggest an improvement, or share speed measurements
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+      description: The problem you have, and the solution you imagine.
+    validations:
+      required: true

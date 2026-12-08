@@ -1,0 +1,18 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Shell syntax
+        run: for f in *.sh src/*.sh; do echo "→ $f"; zsh -n "$f"; done
+      - name: Lua syntax
+        run: |
+          brew install lua >/dev/null
+          luac -p src/sayprompt.lua
