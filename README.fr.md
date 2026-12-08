@@ -58,13 +58,7 @@ Clique d'abord dans un champ de texte. L'icône indique l'état : 🎙 prêt · 
 
 ## 🧠 Comment ça marche
 
-```mermaid
-flowchart LR
-    A["⌥ Espace"] --> B["🎙 sox<br/>enregistre le micro"]
-    B --> C["whisper.cpp<br/>voix → texte"]
-    C --> D["Ollama<br/>texte → prompt propre"]
-    D --> E["⌨️ Hammerspoon<br/>colle au curseur"]
-```
+<p align="center"><img src="assets/how-it-works.svg" alt="Fonctionnement de SayPrompt : raccourci, sox, whisper.cpp, Ollama, Hammerspoon" width="100%"></p>
 
 Tout tourne sur ta machine, rien n'est envoyé sur Internet.
 

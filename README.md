@@ -83,13 +83,7 @@ Click in any text field first. The menu-bar icon shows the state: 🎙 ready · 
 
 ## 🧠 How it works
 
-```mermaid
-flowchart LR
-    A["⌥ Space"] --> B["🎙 sox<br/>records your mic"]
-    B --> C["whisper.cpp<br/>speech → text<br/><i>large-v3-turbo · Metal</i>"]
-    C --> D["Ollama<br/>text → clean prompt<br/><i>Gemma 3 · local</i>"]
-    D --> E["⌨️ Hammerspoon<br/>pastes at your cursor"]
-```
+<p align="center"><img src="assets/how-it-works.svg" alt="How SayPrompt works: hotkey, sox, whisper.cpp, Ollama, Hammerspoon" width="100%"></p>
 
 Everything runs on your machine. Nothing is sent to any server.
 
