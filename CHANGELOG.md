@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.2.0] — 2026-12
+
+### Added
+- New black & white pill widget: live waveform that follows your voice, timer, "writing" animation and ✓ when done. Click it to stop recording.
+- `widgetPosition` setting (bottom or top of the screen).
+
+### Changed
+- The installer removes the hotkeys of the older "dictée" prototype so they don't conflict.
+
 ## [0.1.0] — 2026-12
 
 ### Added

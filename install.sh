@@ -110,7 +110,8 @@ mkdir -p "$HOME/.hammerspoon"
 cp "$SRC/sayprompt.lua" "$HOME/.hammerspoon/sayprompt.lua"
 INIT="$HOME/.hammerspoon/init.lua"
 touch "$INIT"
-awk '/^-- >>> sayprompt/{skip=1} !skip{print} /^-- <<< sayprompt/{skip=0}' "$INIT" > "$INIT.tmp" && mv "$INIT.tmp" "$INIT"
+# remove our previous block (and the one of the early "dictée" prototype), then add the current one
+awk '/^-- >>> (sayprompt|dictee)/{skip=1} !skip{print} /^-- <<< (sayprompt|dictee)/{skip=0}' "$INIT" > "$INIT.tmp" && mv "$INIT.tmp" "$INIT"
 cat >> "$INIT" <<'LUA'
 -- >>> sayprompt  (managed by SayPrompt's installer)
 hs.autoLaunch(true)

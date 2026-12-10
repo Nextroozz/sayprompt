@@ -39,12 +39,19 @@ The best answers from an AI come from well-written prompts: context, a clear goa
 Plain dictation gives you a wall of "uh… so… like…". **SayPrompt** gives you the prompt you *meant* to write.
 
 - 🎙 **Push-to-talk anywhere** — `⌥ Space` to start, `⌥ Space` to stop. `Esc` cancels.
+- 〰️ **Live waveform widget** — a minimal black pill with your voice level and a timer, out of your way.
 - ✨ **Rewritten, not just transcribed** — filler words removed, ideas organized into *Context · Goal · Constraints · Output format*, nothing invented.
 - ⌨️ **Typed where your cursor is** — Claude desktop app, Claude Code / VS Code, ChatGPT, Cursor, a browser, Notion, Slack… no copy-paste.
 - 🌍 **Multilingual** — language is detected automatically. Speak French, get a French prompt; speak English, get an English one. Never translated.
 - 🔒 **100% local & private** — your voice never leaves your Mac. No account, no API key, no subscription. Works offline.
 - 🪶 **Raw mode** — `⌥ ⇧ Space` types the plain transcript when you just want dictation.
 - 🛠 **Hackable** — the rewrite instructions are a plain text file; swap the model for any Ollama model.
+
+## 🖤 The widget
+
+A small black pill appears while you talk: the waveform follows your voice live, the timer counts, and a ✓ shows when your prompt has been typed. Click it to stop, press `Esc` to cancel.
+
+<p align="center"><img src="assets/widget.svg" alt="SayPrompt widget: listening, writing your prompt, done" width="100%"></p>
 
 ## 🚀 Install
 
@@ -79,7 +86,7 @@ That's it. Look for 🎙 in your menu bar.
 | `⌥ ⇧ Space` | Same, but types the **raw transcript** |
 | `Esc` | Cancel the current recording |
 
-Click in any text field first. The menu-bar icon shows the state: 🎙 ready · 🔴 recording · ⏳ working. Your clipboard is restored right after pasting.
+Click in any text field first. The pill at the bottom of the screen shows what is happening (move it to the top with `widgetPosition = "top"`). Your clipboard is restored right after pasting.
 
 ## 🧠 How it works
 
@@ -114,7 +121,7 @@ Everything lives in `~/.sayprompt/`. You can also open these files from the 🎙
 |---|---|
 | `config.sh` | Rewrite model, Whisper model, forced language |
 | `system-prompt.txt` | The instructions used to turn your dictation into a prompt — make it yours |
-| `~/.hammerspoon/sayprompt.lua` | Hotkeys, sounds, menu-bar icon (top `CONFIG` block) |
+| `~/.hammerspoon/sayprompt.lua` | Hotkeys, widget position, sounds, menu-bar icon (top `CONFIG` block) |
 
 **Use another model** — any [Ollama model](https://ollama.com/library) works:
 

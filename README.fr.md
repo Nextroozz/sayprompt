@@ -31,6 +31,12 @@ Une dictée classique te donne un pavé de « euh… en fait… genre… ». **S
 - 🪶 **Mode brut** : `⌥ ⇧ Espace` écrit la transcription telle quelle.
 - 🛠 **Personnalisable** : les instructions de reformulation sont un simple fichier texte, et tu peux utiliser n'importe quel modèle Ollama.
 
+## 🖤 Le widget
+
+Une petite pilule noire apparaît pendant que tu parles : l'onde suit ta voix en direct, le chrono tourne, et un ✓ s'affiche quand le prompt est écrit. Clique dessus pour arrêter, `Échap` pour annuler.
+
+<p align="center"><img src="assets/widget.svg" alt="Widget SayPrompt : écoute, rédaction du prompt, terminé" width="100%"></p>
+
 ## 🚀 Installation
 
 Il faut un Mac **Apple Silicon** (M1 ou plus récent), macOS 13+, et ~12 Go d'espace libre.
@@ -54,7 +60,7 @@ C'est fini : l'icône 🎙 apparaît dans la barre des menus.
 | `⌥ ⇧ Espace` | Pareil, mais écrit la **transcription brute** |
 | `Échap` | Annule l'enregistrement en cours |
 
-Clique d'abord dans un champ de texte. L'icône indique l'état : 🎙 prêt · 🔴 enregistrement · ⏳ traitement. Ton presse-papiers est remis en place juste après.
+Clique d'abord dans un champ de texte. La pilule en bas de l'écran montre ce qui se passe (pour la mettre en haut : `widgetPosition = "top"`). Ton presse-papiers est remis en place juste après.
 
 ## 🧠 Comment ça marche
 
