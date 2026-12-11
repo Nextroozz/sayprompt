@@ -46,15 +46,20 @@ local stopRecording -- forward declaration
 -- A black pill:  ( mic )  ▂▅▇▃▆▂▁▅  0:12
 local W = { c = nil, timer = nil, state = "hidden", t0 = 0 }
 local PW, PH, R = 284, 48, 24           -- pill size and corner radius
-local NB = 24                           -- number of waveform bars
-local BAR_W = 3
+local NB = 30                           -- visible waveform bars
+local BAR_W = 2.5
+local PERIOD = 0.05                     -- a new bar every 50 ms (Voice Memos-like scroll)
 local BARS_X, BARS_W = 54, PW - 54 - 64 -- waveform area
 local MID = PH / 2
 local BLACK = { white = 0, alpha = 1 }
 local WHITE = { white = 1, alpha = 1 }
 
-local levels, shown = {}, {}
-for i = 1, NB do levels[i], shown[i] = 0, 0 end
+-- vals[1..NB+1]: one value per bar, the newest on the right; they scroll left smoothly.
+local vals, queue, lastLevel = {}, {}, 0
+local function resetWave()
+  for i = 1, NB + 1 do vals[i] = 0 end
+  queue, lastLevel, W.offset, W.prev = {}, 0, 0, nil
+end
 
 -- element indices
 local E = { bg = 1, circle = 2, micBody = 3, micCup = 4, micStand = 5, check = 6, msg = 7, clock = 8, bar1 = 9 }
@@ -109,7 +114,7 @@ local function build()
     text = styled("0:00", 14, "right", "Menlo") }
 
   local step = BARS_W / NB
-  for i = 1, NB do
+  for i = 1, NB + 1 do
     c[E.bar1 + i - 1] = { type = "rectangle", action = "fill", fillColor = WHITE,
       roundedRectRadii = { xRadius = BAR_W / 2, yRadius = BAR_W / 2 },
       frame = { x = BARS_X + (i - 1) * step + (step - BAR_W) / 2, y = MID - 1.5, w = BAR_W, h = 3 } }
@@ -126,7 +131,7 @@ local function setMic(visible)
 end
 
 local function setBars(visible)
-  for i = 1, NB do show(E.bar1 + i - 1, visible) end
+  for i = 1, NB + 1 do show(E.bar1 + i - 1, visible) end
 end
 
 local function fmt(sec)
@@ -134,21 +139,50 @@ local function fmt(sec)
   return string.format("%d:%02d", sec // 60, sec % 60)
 end
 
+-- next value for the bar entering on the right
+local function nextLevel()
+  if #queue > 4 then                       -- never lag behind your voice
+    while #queue > 2 do table.remove(queue, 1) end
+  end
+  local v = table.remove(queue, 1)
+  if v then lastLevel = v else lastLevel = lastLevel * 0.8 end
+  return lastLevel
+end
+
 local function render()
   if not W.c then return end
   local now = hs.timer.secondsSinceEpoch()
+  local dt = W.prev and math.min(now - W.prev, 0.1) or 0
+  W.prev = now
   local step = BARS_W / NB
-  for i = 1, NB do
-    local target
-    if W.state == "busy" then          -- calm "thinking" wave
-      target = 0.18 + 0.22 * (0.5 + 0.5 * math.sin((now - W.t0) * 5 - i * 0.45))
-    else
-      target = levels[i]
+  local fade = 2 * step
+
+  if W.state == "recording" then
+    W.offset = W.offset + dt / PERIOD
+    while W.offset >= 1 do
+      W.offset = W.offset - 1
+      table.remove(vals, 1)
+      vals[NB + 1] = nextLevel()
     end
-    shown[i] = shown[i] + (target - shown[i]) * 0.45
-    local h = math.max(3, math.min(PH - 18, 3 + shown[i] * (PH - 21)))
-    W.c[E.bar1 + i - 1].frame = { x = BARS_X + (i - 1) * step + (step - BAR_W) / 2, y = MID - h / 2, w = BAR_W, h = h }
   end
+
+  for i = 1, NB + 1 do
+    local v
+    if W.state == "busy" then            -- calm "thinking" wave
+      v = 0.16 + 0.2 * (0.5 + 0.5 * math.sin((now - W.t0) * 5 - i * 0.4))
+    else
+      v = vals[i]
+      if i == NB + 1 then v = v * math.min(1, W.offset * 1.6) end  -- newest bar grows in
+    end
+    local h = math.max(2.5, math.min(PH - 18, 2.5 + v * (PH - 20)))
+    local x = BARS_X + (i - 1 - W.offset) * step + (step - BAR_W) / 2
+    local a = math.min(1, (x - BARS_X + step) / fade, (BARS_X + BARS_W - x) / fade)
+    if a < 0 then a = 0 end
+    local el = W.c[E.bar1 + i - 1]
+    el.frame = { x = x, y = MID - h / 2, w = BAR_W, h = h }
+    el.fillColor = { white = 1, alpha = a * (W.state == "busy" and 0.6 or 1) }
+  end
+
   if W.state == "recording" then
     W.c[E.clock].text = styled(fmt(now - S.started), 14, "right", "Menlo")
     W.c[E.circle].fillColor = { white = 1, alpha = 0.82 + 0.18 * math.sin((now - W.t0) * 4) }
@@ -159,10 +193,10 @@ end
 local function widgetShow()
   if W.c then W.c:delete() end
   W.c = build()
-  for i = 1, NB do levels[i], shown[i] = 0, 0 end
+  resetWave()
   W.t0 = hs.timer.secondsSinceEpoch()
   if W.timer then W.timer:stop() end
-  W.timer = hs.timer.doEvery(1 / 30, render)
+  W.timer = hs.timer.doEvery(1 / 60, render)
   W.c:show(0.12)
 end
 
@@ -194,7 +228,6 @@ local function widgetDone()
   W.state = "done"
   setMic(false); show(E.check, true)
   W.c[E.clock].text = styled("", 12, "right")
-  for i = 1, NB do levels[i] = 0 end
   widgetHide(0.7)
 end
 
@@ -211,22 +244,16 @@ end
 -- ═══════════════════════════════════════════════════════ AUDIO LEVELS
 -- A second, light "rec" reads the mic at 8 kHz and prints one peak value
 -- (0–32767) every 40 ms as text, which Hammerspoon turns into the waveform.
-local METER_CMD = REC .. [[ -q --buffer 640 -t raw -r 8000 -c 1 -b 16 -e signed-integer - 2>/dev/null ]]
-  .. [[| od -An -v -t d2 ]]
-  .. [[| awk '{ for (i = 1; i <= NF; i++) { v = $i < 0 ? -$i : $i; if (v > m) m = v; ]]
-  .. [[if (++n >= 320) { print m; fflush(); m = 0; n = 0 } } }']]
-
-local function pushLevel(v)
-  table.remove(levels, 1)
-  levels[NB] = v
-end
+local METER_CMD = REC .. [[ -q --buffer 256 -r 2000 -c 1 -t dat - 2>/dev/null ]]
+  .. [[| awk '/^;/ { next } { v = $2; e += v * v; if (++n >= 100) { printf "%.5f\n", sqrt(e / n); fflush(); e = 0; n = 0 } }']]
+-- prints the loudness (RMS, 0–1) of every 50 ms of sound, as text
 
 local function startMeter()
   S.meter = hs.task.new("/bin/zsh", nil, function(_, out)
     if out then
-      for num in out:gmatch("%d+") do
-        local v = (tonumber(num) / 32768) ^ 0.55 * 1.25
-        pushLevel(v > 1 and 1 or v)
+      for num in out:gmatch("%d+%.%d+") do
+        local v = (tonumber(num) * 4) ^ 0.7     -- speech ≈ 0.05–0.3 RMS → visible bars
+        queue[#queue + 1] = v > 1 and 1 or v
       end
     end
     return true
@@ -239,7 +266,7 @@ local function stopMeter()
     if S.meter:isRunning() then S.meter:terminate() end
     S.meter = nil
   end
-  hs.execute("pkill -f 'rec -q --buffer 640 -t raw -r 8000' 2>/dev/null")
+  hs.execute("pkill -f 'rec -q --buffer 256 -r 2000' 2>/dev/null")
 end
 
 -- ═══════════════════════════════════════════════════════════ PASTING

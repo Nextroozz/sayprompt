@@ -5,6 +5,7 @@
 ### Added
 - New black & white pill widget: live waveform that follows your voice, timer, "writing" animation and ✓ when done. Click it to stop recording.
 - `widgetPosition` setting (bottom or top of the screen).
+- Smooth, Voice Memos-style waveform: bars scroll continuously at 60 fps from a steady 20-per-second loudness feed.
 
 ### Changed
 - The installer removes the hotkeys of the older "dictée" prototype so they don't conflict.
