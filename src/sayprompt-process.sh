@@ -4,6 +4,7 @@
 # Prints the result on stdout. Exit code 1 + message on stderr if nothing was heard.
 
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+export LC_NUMERIC=C   # dot decimals, whatever the Mac's language
 
 SAYPROMPT_HOME="${SAYPROMPT_HOME:-$HOME/.sayprompt}"
 CONFIG="$SAYPROMPT_HOME/config.sh"

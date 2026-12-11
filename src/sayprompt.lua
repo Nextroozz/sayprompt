@@ -244,15 +244,15 @@ end
 -- ═══════════════════════════════════════════════════════ AUDIO LEVELS
 -- A second, light "rec" reads the mic at 8 kHz and prints one peak value
 -- (0–32767) every 40 ms as text, which Hammerspoon turns into the waveform.
-local METER_CMD = REC .. [[ -q --buffer 256 -r 2000 -c 1 -t dat - 2>/dev/null ]]
+local METER_CMD = [[export LC_ALL=C; ]] .. REC .. [[ -q --buffer 256 -r 2000 -c 1 -t dat - 2>/dev/null ]]
   .. [[| awk '/^;/ { next } { v = $2; e += v * v; if (++n >= 100) { printf "%.5f\n", sqrt(e / n); fflush(); e = 0; n = 0 } }']]
 -- prints the loudness (RMS, 0–1) of every 50 ms of sound, as text
 
 local function startMeter()
   S.meter = hs.task.new("/bin/zsh", nil, function(_, out)
     if out then
-      for num in out:gmatch("%d+%.%d+") do
-        local v = (tonumber(num) * 4) ^ 0.7     -- speech ≈ 0.05–0.3 RMS → visible bars
+      for num in out:gmatch("%d+[%.,]%d+") do
+        local v = (tonumber((num:gsub(",", "."))) * 4) ^ 0.7     -- speech ≈ 0.05–0.3 RMS → visible bars
         queue[#queue + 1] = v > 1 and 1 or v
       end
     end
